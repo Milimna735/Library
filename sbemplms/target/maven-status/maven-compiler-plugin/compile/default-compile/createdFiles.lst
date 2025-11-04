@@ -1,0 +1,5 @@
+com\gabriel\emplms\controller\BookController.class
+com\gabriel\emplms\serviceimpl\BookServiceImpl.class
+com\gabriel\emplms\LibraryMSApplication.class
+com\gabriel\emplms\config\CorsConfig.class
+com\gabriel\emplms\controller\PageController.class

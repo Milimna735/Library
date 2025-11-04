@@ -1,0 +1,11 @@
+node_modules
+dist
+coverage
+.idea
+.vscode
+npm-debug.log
+.env
+/.git
+/.hg
+/.DS_Store
+Dockerfile*

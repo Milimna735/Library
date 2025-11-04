@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Library • Add Book</title>
+	<style>
+		:root { --bg:#0b1220; --panel:#0f172a; --stroke:#1f2937; --text:#e5e7eb; --muted:#93a3b3; --accent:#2563eb; }
+		body { margin:0; background: var(--bg); color: var(--text); font-family: Segoe UI, Roboto, Helvetica, Arial, sans-serif; }
+		.container { max-width: 840px; margin: 32px auto; padding: 0 16px; }
+		.header { display:flex; align-items:center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+		h1 { font-size: 26px; margin: 0; }
+		.card { background: var(--panel); border:1px solid var(--stroke); border-radius: 12px; padding: 18px; }
+		.grid { display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+		@media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+		.label { font-weight: 600; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+		.input { width: 100%; background: #0b1326; color: var(--text); border: 1px solid var(--stroke); border-radius: 10px; padding: 10px 12px; outline: none; }
+		.row { display:flex; flex-direction: column; }
+		.actions { margin-top: 16px; display:flex; gap: 10px; }
+		.button { background: var(--accent); color:#fff; padding:10px 14px; border-radius:10px; border:1px solid #1f3d7a; text-decoration:none; }
+		.button.secondary { background: transparent; border:1px solid var(--stroke); color: var(--text); }
+		.button:hover { filter: brightness(1.05); }
+	</style>
+</head>
+<body>
+	<div class="container">
+		<div class="header">
+			<h1>Add Book</h1>
+			<div>
+				<a href="/books" class="button secondary">Back to list</a>
+			</div>
+		</div>
+		<div class="card">
+			<form id="add-book-form" action="/books" method="post" th:object="${book}">
+				<div class="grid">
+					<div class="row">
+						<label class="label">Title</label>
+						<input class="input" type="text" th:field="*{title}" required />
+					</div>
+					<div class="row">
+						<label class="label">Author</label>
+						<input class="input" type="text" th:field="*{author}" required />
+					</div>
+					<div class="row">
+						<label class="label">ISBN</label>
+						<input class="input" type="text" th:field="*{isbn}" />
+					</div>
+					<div class="row">
+						<label class="label">Publisher</label>
+						<input class="input" type="text" th:field="*{publisher}" />
+					</div>
+					<div class="row">
+						<label class="label">Category Name</label>
+						<input class="input" type="text" th:field="*{categoryName}" />
+					</div>
+					<div class="row">
+						<label class="label">Availability</label>
+						<select class="input" th:field="*{statusName}">
+							<option value="Available">Available</option>
+							<option value="Not Available">Not Available</option>
+						</select>
+					</div>
+					<div class="row">
+						<label class="label">Page Count</label>
+						<input class="input" type="number" th:field="*{pageCount}" min="0" />
+					</div>
+					<div class="row">
+						<label class="label">Price</label>
+						<input class="input" type="number" th:field="*{price}" step="0.01" min="0" />
+					</div>
+				</div>
+				<div class="actions">
+					<button class="button" type="submit">Save</button>
+					<a href="/books" class="button secondary">Cancel</a>
+				</div>
+			</form>
+		</div>
+	<script>
+		(function(){
+			// Intercept add-book form submit to try API POST first and fall back to client-side libraryApp vm
+			var form = document.getElementById('add-book-form');
+			if (!form) return;
+			form.addEventListener('submit', function(evt){
+				// prevent default navigation so we can attempt AJAX
+				evt.preventDefault();
+
+				// collect form fields by name (Thymeleaf uses names matching the fields)
+				var data = {};
+				var elems = form.elements;
+				for (var i=0;i<elems.length;i++){
+					var el = elems[i];
+					if (!el.name) continue;
+					data[el.name] = el.value;
+				}
+
+				// Try posting to API endpoint /api/book (if available), otherwise use client-side fallback
+				// The server's REST controller exposes create via PUT on /api/book
+				fetch('/api/book', {
+					method: 'PUT',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(data)
+				}).then(function(resp){
+					if (resp.ok) {
+						// success — go back to listing (server will include it if API wired)
+						window.location.href = '/books';
+						return;
+					}
+					throw new Error('API POST failed');
+				}).catch(function(){
+					// fallback: if AngularJS vm is present, use its addBook, otherwise submit form normally
+					try {
+						if (window.__libraryApp && window.__libraryApp.vm && typeof window.__libraryApp.vm.addBook === 'function'){
+							window.__libraryApp.vm.addBook(data);
+							// redirect to /books to show the list (client side vm will show sample data + new item)
+							window.location.href = '/books';
+							return;
+						}
+					} catch(e){/* ignore */}
+					// final fallback: submit form normally to server
+					form.submit();
+				});
+			});
+		})();
+	</script>
+	</div>
+</body>
+</html>
+
+

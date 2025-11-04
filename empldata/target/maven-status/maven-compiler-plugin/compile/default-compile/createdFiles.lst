@@ -1,0 +1,8 @@
+com\gabriel\emplms\repository\MemberDataRepository.class
+com\gabriel\emplms\entity\MemberData.class
+com\gabriel\emplms\repository\BookStatusDataRepository.class
+com\gabriel\emplms\repository\CategoryDataRepository.class
+com\gabriel\emplms\repository\BookDataRepository.class
+com\gabriel\emplms\entity\BookData.class
+com\gabriel\emplms\entity\CategoryData.class
+com\gabriel\emplms\entity\BookStatusData.class

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" ng-app="bookApp">
+<head>
+  <meta charset="utf-8">
+  <title>Book Management System</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <!-- AngularJS CSS dependencies -->
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+</head>
+<body>
+
+  <div ng-controller="BookListController as vm">
+    <div class="container">
+      <h1>{{ vm.getPageTitle() }}</h1>
+      <div class="row">
+        <div class="col-md-12">
+          <table class="table table-striped">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Author</th>
+                <th>ISBN</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="book in vm.books">
+                <td>{{ book.title }}</td>
+                <td>{{ book.author }}</td>
+                <td>{{ book.isbn }}</td>
+                <td>
+                  <button class="btn btn-sm btn-primary" ng-click="vm.editBook(book)">Edit</button>
+                  <button class="btn btn-sm btn-danger" ng-click="vm.deleteBook(book.id)">Delete</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AngularJS and dependencies -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular-route.min.js"></script>
+  
+  <!-- Application Scripts -->
+  <script src="./app/app.js"></script>
+</body>
+</html>

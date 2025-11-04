@@ -1,0 +1,149 @@
+<div class="container">
+  <h2>Book Management</h2>
+  
+  <!-- Book List -->
+  <div class="book-list">
+    <h3>Books</h3>
+
+    <div class="controls">
+      <div class="search">
+        <input type="search" placeholder="Search by title, author, ISBN or publisher" [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()" />
+      </div>
+      <div class="actions">
+        <button class="btn btn-secondary" (click)="downloadXml()">Download XML</button>
+        <button class="btn btn-secondary" (click)="exportCsv()">Export CSV</button>
+      </div>
+    </div>
+
+    <table class="table">
+      <thead>
+        <tr>
+          <th (click)="sortBy('id')">ID <span *ngIf="sortKey==='id'">{{ sortDir==='asc' ? '▲' : '▼' }}</span></th>
+          <th (click)="sortBy('title')">Title <span *ngIf="sortKey==='title'">{{ sortDir==='asc' ? '▲' : '▼' }}</span></th>
+          <th (click)="sortBy('author')">Author <span *ngIf="sortKey==='author'">{{ sortDir==='asc' ? '▲' : '▼' }}</span></th>
+          <th (click)="sortBy('isbn')">ISBN <span *ngIf="sortKey==='isbn'">{{ sortDir==='asc' ? '▲' : '▼' }}</span></th>
+          <th (click)="sortBy('publisher')">Publisher <span *ngIf="sortKey==='publisher'">{{ sortDir==='asc' ? '▲' : '▼' }}</span></th>
+          <th>Category</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let book of visibleBooks">
+          <td>{{ book.id }}</td>
+          <td>{{ book.title }}</td>
+          <td>{{ book.author }}</td>
+          <td>{{ book.isbn }}</td>
+          <td>{{ book.publisher }}</td>
+          <td>{{ book.categoryName }}</td>
+          <td>{{ book.statusName }}</td>
+          <td>
+            <button (click)="selectBook(book)" class="btn btn-primary">Edit</button>
+            <button (click)="deleteBook(book.id!)" class="btn btn-danger">Delete</button>
+          </td>
+        </tr>
+        <tr *ngIf="filteredBooks.length === 0">
+          <td colspan="8">No books found.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button class="btn btn-secondary" (click)="prevPage()" [disabled]="currentPage===1">Prev</button>
+      <ng-container *ngFor="let p of pages">
+        <button class="btn" [class.active]="currentPage === p" (click)="goToPage(p)">{{ p }}</button>
+      </ng-container>
+      <button class="btn btn-secondary" (click)="nextPage()" [disabled]="currentPage===totalPages">Next</button>
+    </div>
+  </div>
+
+  <!-- Book Form -->
+  <div class="book-form">
+    <h3>{{ isEditing ? 'Edit Book' : 'Add New Book' }}</h3>
+    <form (ngSubmit)="isEditing ? updateBook() : createBook()">
+      <div class="form-group">
+        <label for="title">Title:</label>
+        <input 
+          type="text" 
+          id="title" 
+          [(ngModel)]="isEditing ? selectedBook!.title : newBook.title" 
+          name="title" 
+          required>
+      </div>
+      
+      <div class="form-group">
+        <label for="author">Author:</label>
+        <input 
+          type="text" 
+          id="author" 
+          [(ngModel)]="isEditing ? selectedBook!.author : newBook.author" 
+          name="author" 
+          required>
+      </div>
+      
+      <div class="form-group">
+        <label for="isbn">ISBN:</label>
+        <input 
+          type="text" 
+          id="isbn" 
+          [(ngModel)]="isEditing ? selectedBook!.isbn : newBook.isbn" 
+          name="isbn" 
+          required>
+      </div>
+      
+      <div class="form-group">
+        <label for="publisher">Publisher:</label>
+        <input 
+          type="text" 
+          id="publisher" 
+          [(ngModel)]="isEditing ? selectedBook!.publisher : newBook.publisher" 
+          name="publisher" 
+          required>
+      </div>
+      
+      <div class="form-group">
+        <label for="description">Description:</label>
+        <textarea 
+          id="description" 
+          [(ngModel)]="isEditing ? selectedBook!.description : newBook.description" 
+          name="description">
+        </textarea>
+      </div>
+      
+      <div class="form-group">
+        <label for="language">Language:</label>
+        <input 
+          type="text" 
+          id="language" 
+          [(ngModel)]="isEditing ? selectedBook!.language : newBook.language" 
+          name="language">
+      </div>
+      
+      <div class="form-group">
+        <label for="pageCount">Page Count:</label>
+        <input 
+          type="number" 
+          id="pageCount" 
+          [(ngModel)]="isEditing ? selectedBook!.pageCount : newBook.pageCount" 
+          name="pageCount">
+      </div>
+      
+      <div class="form-group">
+        <label for="price">Price:</label>
+        <input 
+          type="number" 
+          id="price" 
+          step="0.01" 
+          [(ngModel)]="isEditing ? selectedBook!.price : newBook.price" 
+          name="price">
+      </div>
+      
+      <div class="form-actions">
+        <button type="submit" class="btn btn-success">
+          {{ isEditing ? 'Update Book' : 'Add Book' }}
+        </button>
+        <button type="button" (click)="resetForm()" class="btn btn-secondary">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>

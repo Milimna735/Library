@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<title>Library Management System</title>
+	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+	<script src="/app.js"></script>
+	<style>
+		:root { 
+			--bg:#0f172a; 
+			--card:#111827; 
+			--muted:#94a3b8; 
+			--accent:#60a5fa; 
+			--primary:#2563eb;
+			--success:#16a34a;
+			--warning:#f59e0b;
+			--danger:#dc2626;
+			--text:#e5e7eb;
+			--border:#1f2937;
+		}
+		html, body { height: 100%; }
+		body { margin:0; background:#0b1220; color:#e5e7eb; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+		.container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+		
+		/* Header */
+		.header { background: var(--card); border-bottom: 1px solid var(--border); padding: 16px 0; margin-bottom: 32px; }
+		.header-content { display: flex; align-items: center; justify-content: space-between; }
+		.logo { font-size: 28px; font-weight: 700; color: var(--accent); text-decoration: none; }
+		.nav-links { display: flex; gap: 20px; }
+		.nav-links a { color: var(--text); text-decoration: none; padding: 8px 16px; border-radius: 8px; transition: background 0.2s; }
+		.nav-links a:hover { background: var(--border); }
+		
+		/* Hero Section */
+		.hero { text-align: center; padding: 60px 0; background: linear-gradient(135deg, var(--card) 0%, #1e293b 100%); border-radius: 16px; margin-bottom: 40px; }
+		.hero h1 { font-size: 48px; margin: 0 0 16px; background: linear-gradient(135deg, var(--accent), #a855f7); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+		.hero p { font-size: 20px; color: var(--muted); margin: 0 0 32px; }
+		.hero-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+		
+		/* Grid System */
+		.grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; margin-bottom: 40px; }
+		.card { grid-column: span 12; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+		@media (min-width: 768px) {
+			.span-6 { grid-column: span 6; }
+			.span-4 { grid-column: span 4; }
+		}
+		
+		/* KPI Cards */
+		.kpi { display:flex; align-items:center; gap:16px; }
+		.kpi .num { font-size: 36px; font-weight: 700; color: var(--accent); }
+		.kpi .lbl { color: var(--muted); font-size: 16px; }
+		
+		/* Featured Sections */
+		.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+		.section-title { font-size: 24px; font-weight: 600; margin: 0; }
+		.section-subtitle { color: var(--muted); font-size: 14px; margin: 4px 0 0 0; }
+		.view-all { color: var(--accent); text-decoration: none; font-size: 14px; font-weight: 500; }
+		.view-all:hover { text-decoration: underline; }
+		
+		/* Book Grid */
+		.book-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+		.book-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; transition: transform 0.2s, box-shadow 0.2s; }
+		.book-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+		.book-cover { width: 100%; height: 200px; background: linear-gradient(135deg, var(--border), #374151); border-radius: 8px; margin-bottom: 16px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; }
+		.book-title { font-size: 16px; font-weight: 600; margin: 0 0 8px 0; line-height: 1.3; }
+		.book-author { color: var(--muted); font-size: 14px; margin: 0 0 8px 0; }
+		.book-price { font-size: 18px; font-weight: 700; color: var(--success); margin: 0 0 12px 0; }
+		.book-actions { display: flex; gap: 8px; }
+		
+		/* Buttons */
+		.button { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 500; border: none; cursor: pointer; transition: all 0.2s; }
+		.button.primary { background: var(--primary); color: white; }
+		.button.primary:hover { background: #1d4ed8; }
+		.button.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+		.button.secondary:hover { background: var(--border); }
+		.button.success { background: var(--success); color: white; }
+		.button.success:hover { background: #15803d; }
+		.button.warning { background: var(--warning); color: white; }
+		.button.warning:hover { background: #d97706; }
+		
+		/* Badges */
+		.badge { display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; }
+		.badge.bestseller { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+		.badge.new { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+		
+		/* Cart Sidebar */
+		.cart-sidebar { 
+			position: fixed; 
+			top: 0; 
+			right: -300px; 
+			width: 300px; 
+			height: 100vh; 
+			background: var(--card); 
+			border-left: 1px solid var(--border); 
+			transition: right 0.3s ease; 
+			z-index: 1000; 
+			box-shadow: -4px 0 12px rgba(0,0,0,0.3);
+			overflow-y: auto;
+		}
+		.cart-sidebar.open { 
+			right: 0 !important; 
+		}
+		.cart-header { 
+			padding: 16px; 
+			border-bottom: 1px solid var(--border); 
+			display: flex; 
+			justify-content: space-between; 
+			align-items: center; 
+			background: var(--card);
+		}
+		.cart-content { 
+			padding: 16px; 
+			overflow-y: auto; 
+			height: calc(100vh - 200px); 
+		}
+		.cart-item { 
+			display: flex; 
+			justify-content: space-between; 
+			align-items: center; 
+			padding: 12px 0; 
+			border-bottom: 1px solid var(--border); 
+		}
+		.cart-total { 
+			padding: 16px; 
+			border-top: 1px solid var(--border); 
+			background: var(--card); 
+			font-size: 18px;
+			font-weight: 600;
+		}
+		.checkout-form { 
+			padding: 16px; 
+			border-top: 1px solid var(--border); 
+			background: var(--card); 
+		}
+		.checkout-form .input { 
+			margin-bottom: 12px; 
+			width: 100%;
+			padding: 8px 12px;
+			border: 1px solid var(--border);
+			border-radius: 6px;
+			background: var(--bg);
+			color: var(--text);
+		}
+		.empty { 
+			padding: 24px; 
+			color: var(--muted); 
+			text-align: center; 
+		}
+		
+		/* Footer */
+		.footer { background: var(--card); border-top: 1px solid var(--border); padding: 32px 0; margin-top: 60px; text-align: center; color: var(--muted); }
+	</style>
+</head>
+<body>
+<div ng-app="libraryApp" ng-controller="LibraryCtrl as vm">
+	<!-- Header -->
+	<div class="header">
+		<div class="container">
+			<div class="header-content">
+				<a href="/" class="logo">📚 Library</a>
+				<nav class="nav-links">
+					<a href="/">Home</a>
+					<a href="/books">All Books</a>
+					<a href="/books/new">Add Book</a>
+					<a href="/api/book/xml">XML View</a>
+					<a href="/h2-console" target="_blank">Database</a>
+				</nav>
+			</div>
+		</div>
+	</div>
+
+	<div class="container">
+		<!-- Hero Section -->
+		<div class="hero">
+			<h1>Welcome to Library</h1>
+			<p>Discover your next great read from our curated collection of bestsellers and new releases</p>
+			<div class="hero-actions">
+				<a href="/books" class="button primary">Browse All Books</a>
+				<a href="/books/new" class="button secondary">Add New Book</a>
+			</div>
+		</div>
+
+		<!-- Statistics -->
+		<div class="grid">
+			<div class="card span-6">
+				<div class="kpi">
+					<div class="num" th:text="${totalBooks}">0</div>
+					<div class="lbl">Total Books in Collection</div>
+				</div>
+			</div>
+			<div class="card span-6">
+				<div class="kpi">
+					<div class="num" th:text="${availableBooks}">0</div>
+					<div class="lbl">Available for Purchase</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Best Sellers Section -->
+		<div class="card">
+		<div class="section-header">
+				<div>
+					<h2 class="section-title">🔥 Best Sellers</h2>
+					<p class="section-subtitle">Our most popular books that readers can't put down</p>
+				</div>
+				<a href="/books" class="view-all">View All →</a>
+			</div>
+			<div class="book-grid">
+				<div class="book-card" ng-repeat="book in vm.getTopBooks(6)">
+					<div class="book-cover">
+						<span>{{book.title}}</span>
+					</div>
+					<div class="book-title">{{book.title}}</div>
+					<div class="book-author">{{book.author}}</div>
+					<div class="book-price">${{book.price | number:2}}</div>
+					<div class="book-actions">
+					<button class="button success" ng-click="vm.addToCart(book)">Add to Cart</button>
+					<button class="button secondary" ng-click="vm.toggleWishlist(book)">Wishlist</button>
+					</div>
+					<div style="margin-top: 8px;">
+						<span class="badge bestseller">Bestseller</span>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- What's New Section -->
+		<div class="card">
+			<div class="section-header">
+				<div>
+					<h2 class="section-title">✨ What's New</h2>
+					<p class="section-subtitle">Fresh releases and latest additions to our collection</p>
+				</div>
+				<a href="/books" class="view-all">View All →</a>
+			</div>
+			<div class="book-grid">
+				<div class="book-card" ng-repeat="book in vm.getNewestBooks(6)">
+					<div class="book-cover">
+						<span>{{book.title}}</span>
+					</div>
+					<div class="book-title">{{book.title}}</div>
+					<div class="book-author">{{book.author}}</div>
+					<div class="book-price">${{book.price | number:2}}</div>
+					<div class="book-actions">
+						<button class="button success" ng-click="vm.addToCart(book)">Add to Cart</button>
+						<button class="button secondary" ng-click="vm.toggleWishlist(book)">Wishlist</button>
+					</div>
+					<div style="margin-top: 8px;">
+						<span class="badge new">New Release</span>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Quick Actions -->
+		<div class="card">
+			<h3 style="margin: 0 0 20px 0;">Quick Actions</h3>
+			<div style="display: flex; gap: 16px; flex-wrap: wrap;">
+				<a href="/books" class="button primary">Browse All Books</a>
+				<a href="/books/new" class="button success">Add New Book</a>
+				<a href="/api/book/xml" class="button secondary">XML Export</a>
+				<a href="/h2-console" target="_blank" class="button warning">Database Console</a>
+			</div>
+		</div>
+	</div>
+
+	<!-- Footer -->
+	<div class="footer">
+		<div class="container">
+			<p>&copy; 2024 Library Management System. Your ultimate destination for great reads.</p>
+		</div>
+	</div>
+
+	<!-- Cart Sidebar -->
+	<div id="cart-sidebar" class="cart-sidebar">
+		<div class="cart-header">
+			<h3>Shopping Cart</h3>
+			<button class="button secondary" onclick="toggleCart()">Close</button>
+		</div>
+		<div id="cart-content" class="cart-content">
+			<div class="empty">Your cart is empty</div>
+		</div>
+		<div id="cart-total" class="cart-total" style="display: none;">
+			<strong>Total: $0.00</strong>
+		</div>
+		<div id="checkout-form" class="checkout-form" style="display: none;">
+			<h4>Checkout</h4>
+			<input id="checkout-name" class="input" type="text" placeholder="Your Name" required>
+			<input id="checkout-email" class="input" type="email" placeholder="Email" required>
+			<input id="checkout-address" class="input" type="text" placeholder="Shipping Address" required>
+			<select id="checkout-payment" class="input" required>
+				<option value="">Payment Method</option>
+				<option value="credit">Credit Card</option>
+				<option value="debit">Debit Card</option>
+				<option value="paypal">PayPal</option>
+			</select>
+			<button id="checkout-btn" class="button success" onclick="placeOrder()" style="width: 100%; margin-top: 8px;">
+				Buy Now - $0.00
+			</button>
+		</div>
+	</div>
+
+	<!-- Cart Toggle Button -->
+	<div style="position: fixed; bottom: 20px; right: 20px; z-index: 999;">
+		<button class="button warning" onclick="toggleCart()" style="border-radius: 50px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+			🛒 Cart (<span id="cart-count">0</span>)
+		</button>
+	</div>
+
+	<script>
+		// Global cart and wishlist management
+		let cart = [];
+		let wishlist = [];
+		let cartOpen = false;
+		
+		// Initialize cart from localStorage if available
+		function initCart() {
+			const savedCart = localStorage.getItem('libraryCart');
+			const savedWishlist = localStorage.getItem('libraryWishlist');
+			if (savedCart) {
+				cart = JSON.parse(savedCart);
+			}
+			if (savedWishlist) {
+				wishlist = JSON.parse(savedWishlist);
+			}
+			updateCartCount();
+		}
+		
+		// Save cart to localStorage
+		function saveCart() {
+			localStorage.setItem('libraryCart', JSON.stringify(cart));
+			localStorage.setItem('libraryWishlist', JSON.stringify(wishlist));
+		}
+		
+		// Add to cart function
+		function addToCart(id, title, author, price, categoryName, statusName) {
+			console.log('addToCart called with:', {id, title, author, price, categoryName, statusName});
+			
+			// Check if already in cart
+			if (cart.find(item => item.id === id)) {
+				alert('This book is already in your cart!');
+				return;
+			}
+			
+			cart.push({
+				id: id,
+				title: title,
+				author: author,
+				price: price,
+				categoryName: categoryName,
+				statusName: statusName
+			});
+			
+			console.log('Cart after adding:', cart);
+			
+			saveCart();
+			updateCartCount();
+			
+			// Force update display immediately
+			updateCartDisplay();
+			
+			// Also update after a short delay to ensure DOM is updated
+			setTimeout(() => {
+				updateCartDisplay();
+			}, 100);
+			
+			// Auto-open cart when item is added
+			if (!cartOpen) {
+				toggleCart();
+			}
+			
+			showMessage('Added to cart!');
+		}
+		
+		// Toggle wishlist function
+		function toggleWishlist(id, title, author, price, categoryName, statusName, description) {
+			console.log('toggleWishlist called with:', {id, title, author, price, categoryName, statusName, description});
+			
+			const existingIndex = wishlist.findIndex(item => item.id === id);
+			
+			if (existingIndex > -1) {
+				wishlist.splice(existingIndex, 1);
+				showMessage('Removed from wishlist');
+			} else {
+				wishlist.push({
+					id: id,
+					title: title,
+					author: author,
+					price: price,
+					categoryName: categoryName,
+					statusName: statusName,
+					description: description
+				});
+				showMessage('Added to wishlist');
+			}
+			
+			console.log('Wishlist after toggle:', wishlist);
+			
+			saveCart();
+			updateWishlistDisplay();
+		}
+		
+		// Remove from cart
+		function removeFromCart(id) {
+			cart = cart.filter(item => item.id !== id);
+			saveCart();
+			updateCartCount();
+			updateCartDisplay();
+			showMessage('Removed from cart');
+		}
+		
+		// Get cart total
+		function getCartTotal() {
+			return cart.reduce((sum, item) => sum + (item.price || 0), 0);
+		}
+		
+		// Update cart count display
+		function updateCartCount() {
+			document.getElementById('cart-count').textContent = cart.length;
+		}
+		
+		// Update cart display
+		function updateCartDisplay() {
+			const cartContent = document.getElementById('cart-content');
+			const cartTotal = document.getElementById('cart-total');
+			const checkoutForm = document.getElementById('checkout-form');
+			
+			console.log('Updating cart display. Cart length:', cart.length);
+			console.log('Cart total element:', cartTotal);
+			console.log('Checkout form element:', checkoutForm);
+			
+			if (!cartContent) return;
+			
+			if (cart.length === 0) {
+				cartContent.innerHTML = '<div class="empty">Your cart is empty</div>';
+				if (cartTotal) {
+					cartTotal.style.display = 'none';
+					cartTotal.innerHTML = '<strong>Total: $0.00</strong>';
+				}
+				if (checkoutForm) {
+					checkoutForm.style.display = 'none';
+				}
+			} else {
+				cartContent.innerHTML = cart.map(item => `
+					<div class="cart-item">
+						<div>
+							<strong>${item.title}</strong><br>
+							<small>${item.author}</small>
+						</div>
+						<div>
+							$${item.price.toFixed(2)}
+							<button class="button secondary" onclick="removeFromCart(${item.id})">Remove</button>
+						</div>
+					</div>
+				`).join('');
+				
+				// ALWAYS show total and checkout form when items exist
+				if (cartTotal) {
+					cartTotal.innerHTML = `<strong>Total: $${getCartTotal().toFixed(2)}</strong>`;
+					cartTotal.style.display = 'block';
+					cartTotal.style.visibility = 'visible';
+					console.log('Cart total should be visible now');
+				}
+				
+				if (checkoutForm) {
+					checkoutForm.style.display = 'block';
+					checkoutForm.style.visibility = 'visible';
+					console.log('Checkout form should be visible now');
+				}
+			}
+			
+			// Update checkout button
+			const checkoutBtn = document.getElementById('checkout-btn');
+			if (checkoutBtn) {
+				checkoutBtn.innerHTML = `Buy Now - $${getCartTotal().toFixed(2)}`;
+			}
+		}
+		
+		// Force update cart display when cart opens
+		function toggleCart() {
+			cartOpen = !cartOpen;
+			const sidebar = document.getElementById('cart-sidebar');
+			if (sidebar) {
+				sidebar.classList.toggle('open', cartOpen);
+			}
+			if (cartOpen) {
+				// Force update the display when opening
+				setTimeout(() => {
+					updateCartDisplay();
+				}, 50);
+			}
+		}
+		
+		// Update wishlist display
+		function updateWishlistDisplay() {
+			const wishlistContent = document.getElementById('wishlist-content');
+			if (!wishlistContent) return;
+			
+			if (wishlist.length === 0) {
+				wishlistContent.innerHTML = '<div class="empty">Your wishlist is empty</div>';
+			} else {
+				wishlistContent.innerHTML = wishlist.map(item => `
+					<div class="wishlist-item">
+						<div>
+							<strong>${item.title}</strong><br>
+							<small>${item.author}</small><br>
+							<span class="badge ${item.statusName === 'Available' ? 'success' : 'danger'}">${item.statusName}</span>
+						</div>
+						<div>
+							$${item.price.toFixed(2)}
+							<button class="button secondary" onclick="toggleWishlist(${item.id}, '${item.title}', '${item.author}', ${item.price}, '${item.categoryName}', '${item.statusName}', '${item.description}')" style="margin-top: 4px;">Remove</button>
+							<button class="button success" onclick="addToCart(${item.id}, '${item.title}', '${item.author}', ${item.price}, '${item.categoryName}', '${item.statusName}'); toggleWishlist(${item.id}, '${item.title}', '${item.author}', ${item.price}, '${item.categoryName}', '${item.statusName}', '${item.description}')" style="margin-top: 4px;">Add to Cart</button>
+						</div>
+					</div>
+				`).join('');
+			}
+		}
+		
+		
+		// Place order function
+		function placeOrder() {
+			const name = document.getElementById('checkout-name').value;
+			const email = document.getElementById('checkout-email').value;
+			const address = document.getElementById('checkout-address').value;
+			const paymentMethod = document.getElementById('checkout-payment').value;
+			
+			if (!name || !email || !address || !paymentMethod) {
+				alert('Please fill in all required fields');
+				return;
+			}
+			
+			if (cart.length === 0) {
+				alert('Your cart is empty');
+				return;
+			}
+			
+			// Simulate order placement
+			const orderId = 'ORD-' + Date.now();
+			const total = getCartTotal();
+			
+			alert(`Order placed successfully!\nOrder ID: ${orderId}\nTotal: $${total.toFixed(2)}`);
+			
+			// Clear cart
+			cart = [];
+			saveCart();
+			updateCartCount();
+			updateCartDisplay();
+			cartOpen = false;
+			
+			// Clear form
+			document.getElementById('checkout-name').value = '';
+			document.getElementById('checkout-email').value = '';
+			document.getElementById('checkout-address').value = '';
+			document.getElementById('checkout-payment').value = '';
+			
+			// Close sidebar
+			const sidebar = document.getElementById('cart-sidebar');
+			if (sidebar) {
+				sidebar.classList.remove('open');
+			}
+			
+			showMessage('Order placed successfully!');
+		}
+		
+		// Show temporary message
+		function showMessage(message) {
+			// Create a simple toast notification
+			const toast = document.createElement('div');
+			toast.style.cssText = `
+				position: fixed;
+				top: 20px;
+				right: 20px;
+				background: var(--success);
+				color: white;
+				padding: 12px 20px;
+				border-radius: 8px;
+				z-index: 10000;
+				font-weight: 500;
+			`;
+			toast.textContent = message;
+			document.body.appendChild(toast);
+			
+			setTimeout(() => {
+				document.body.removeChild(toast);
+			}, 3000);
+		}
+		
+		// New functions to handle data attributes
+		function addBookToCart(button) {
+			const id = parseInt(button.getAttribute('data-book-id'));
+			const title = button.getAttribute('data-book-title');
+			const author = button.getAttribute('data-book-author');
+			const price = parseFloat(button.getAttribute('data-book-price'));
+			const categoryName = button.getAttribute('data-book-category');
+			const statusName = button.getAttribute('data-book-status');
+			
+			console.log('Adding book to cart:', {id, title, author, price, categoryName, statusName});
+			addToCart(id, title, author, price, categoryName, statusName);
+		}
+		
+		function toggleBookWishlist(button) {
+			const id = parseInt(button.getAttribute('data-book-id'));
+			const title = button.getAttribute('data-book-title');
+			const author = button.getAttribute('data-book-author');
+			const price = parseFloat(button.getAttribute('data-book-price'));
+			const categoryName = button.getAttribute('data-book-category');
+			const statusName = button.getAttribute('data-book-status');
+			const description = button.getAttribute('data-book-description');
+			
+			console.log('Toggling book wishlist:', {id, title, author, price, categoryName, statusName, description});
+			toggleWishlist(id, title, author, price, categoryName, statusName, description);
+		}
+		
+		// Debug function to check cart status
+		function debugCart() {
+			console.log('Cart contents:', cart);
+			console.log('Cart length:', cart.length);
+			console.log('Cart total:', getCartTotal());
+			console.log('Cart sidebar element:', document.getElementById('cart-sidebar'));
+			console.log('Cart total element:', document.getElementById('cart-total'));
+			console.log('Checkout form element:', document.getElementById('checkout-form'));
+		}
+		
+		// Initialize on page load
+		document.addEventListener('DOMContentLoaded', function() {
+			initCart();
+			// Add debug function to window for testing
+			window.debugCart = debugCart;
+			// Make functions globally available, but do not overwrite existing ones from app.js
+			window.addToCart = window.addToCart || addToCart;
+			window.toggleWishlist = window.toggleWishlist || toggleWishlist;
+			window.toggleCart = window.toggleCart || toggleCart;
+			window.removeFromCart = window.removeFromCart || removeFromCart;
+			window.placeOrder = window.placeOrder || placeOrder;
+			window.addBookToCart = window.addBookToCart || addBookToCart;
+			window.toggleBookWishlist = window.toggleBookWishlist || toggleBookWishlist;
+		});
+	</script>
+</body>
+</html>
+
+
+
+
+

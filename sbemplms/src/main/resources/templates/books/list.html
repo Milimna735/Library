@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Library • Books</title>
+	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+	<script src="/app.js"></script>
+	<style>
+		:root {
+			--bg: #0b1220;
+			--panel: #0f172a;
+			--stroke: #1f2937;
+			--muted: #93a3b3;
+			--text: #e5e7eb;
+			--accent: #2563eb;
+			--accent-2: #16a34a;
+			--warning: #f59e0b;
+		}
+		html, body { height: 100%; }
+		body { margin: 0; background: var(--bg); color: var(--text); font-family: Segoe UI, Roboto, Helvetica, Arial, sans-serif; }
+		.container { max-width: 1100px; margin: 32px auto; padding: 0 16px; }
+		.header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+		h1 { font-size: 26px; margin: 0; letter-spacing: .2px; }
+		.actions { display: flex; gap: 10px; }
+		.button { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #fff; padding: 10px 14px; border-radius: 10px; text-decoration: none; border: 1px solid #1f3d7a; cursor: pointer; }
+		.button.secondary { background: transparent; color: var(--text); border: 1px solid var(--stroke); }
+		.button.success { background: var(--accent-2); border-color: #0f7a32; }
+		.button.warning { background: var(--warning); border-color: #d97706; }
+		.button:hover { filter: brightness(1.05); }
+
+		.toolbar { background: var(--panel); border: 1px solid var(--stroke); border-radius: 12px; padding: 12px; display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+		.search { flex: 1; min-width: 220px; }
+		.input { width: 100%; background: #0b1326; color: var(--text); border: 1px solid var(--stroke); border-radius: 10px; padding: 10px 12px; outline: none; }
+		.input::placeholder { color: #6b7280; }
+		.select { background: #0b1326; color: var(--text); border: 1px solid var(--stroke); border-radius: 10px; padding: 10px 12px; outline: none; }
+
+		.filters { display: flex; gap: 10px; flex-wrap: wrap; }
+		.filter-group { display: flex; flex-direction: column; gap: 4px; }
+		.filter-label { font-size: 12px; color: var(--muted); }
+
+		.table-wrap { background: var(--panel); border: 1px solid var(--stroke); border-radius: 12px; overflow: auto; }
+		table { border-collapse: collapse; width: 100%; min-width: 900px; }
+		thead th { font-weight: 600; font-size: 13px; color: var(--muted); text-align: left; background: #0e162b; }
+		th, td { padding: 12px 14px; border-bottom: 1px solid var(--stroke); }
+		tr:hover td { background: #0c152c; }
+		.badge { display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--stroke); color: var(--text); }
+		.badge.success { background: rgba(16,185,129,.15); border-color: rgba(16,185,129,.35); }
+		.badge.danger { background: rgba(239,68,68,.15); border-color: rgba(239,68,68,.35); }
+		.empty { padding: 24px; color: var(--muted); text-align: center; }
+
+		.cart-sidebar, .wishlist-sidebar { position: fixed; top: 0; right: -300px; width: 300px; height: 100%; background: var(--panel); border-left: 1px solid var(--stroke); transition: right 0.3s; z-index: 1000; }
+		.cart-sidebar.open, .wishlist-sidebar.open { right: 0; }
+		.cart-header, .wishlist-header { padding: 16px; border-bottom: 1px solid var(--stroke); display: flex; justify-content: space-between; align-items: center; }
+		.cart-content, .wishlist-content { padding: 16px; overflow-y: auto; height: calc(100% - 120px); }
+		.cart-item, .wishlist-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--stroke); }
+		.cart-total { padding: 16px; border-top: 1px solid var(--stroke); background: #0e162b; }
+		.checkout-form { padding: 16px; border-top: 1px solid var(--stroke); background: #0e162b; }
+		.checkout-form .input { margin-bottom: 8px; }
+
+		.loading { text-align: center; padding: 40px; color: var(--muted); }
+		.error { background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.35); border-radius: 8px; padding: 12px; margin: 16px 0; color: #fca5a5; }
+	</style>
+</head>
+<body ng-app="libraryApp" ng-controller="LibraryCtrl as vm">
+	<div class="container">
+		<div class="header">
+			<h1>{{vm.getPageTitle()}}</h1>
+			<div class="actions">
+				<a href="/" class="button secondary">Dashboard</a>
+				<a href="/books/new" class="button success">Add Book</a>
+				<button class="button warning" ng-click="vm.sidebarOpen = !vm.sidebarOpen">
+					Cart ({{vm.cart.length}})
+				</button>
+				<button class="button secondary" ng-click="vm.wishlistOpen = !vm.wishlistOpen">
+					Wishlist ({{vm.wishlist.length}})
+				</button>
+			</div>
+		</div>
+
+		<div class="toolbar">
+			<div class="search">
+				<input class="input" type="search" ng-model="vm.searchText" placeholder="Search by title, author, ISBN..."/>
+			</div>
+			<div class="filters">
+				<div class="filter-group">
+					<label class="filter-label">Category</label>
+					<select class="select" ng-model="vm.selectedCategory">
+						<option value="">All Categories</option>
+						<option ng-repeat="cat in vm.categories" value="{{cat}}">{{cat}}</option>
+					</select>
+				</div>
+				<div class="filter-group">
+					<label class="filter-label">Status</label>
+					<select class="select" ng-model="vm.selectedStatus">
+						<option value="">All Status</option>
+						<option ng-repeat="status in vm.statuses" value="{{status}}">{{status}}</option>
+					</select>
+				</div>
+				<div class="filter-group">
+					<label class="filter-label">Sort By</label>
+					<select class="select" ng-model="vm.sortBy">
+						<option value="title">Title</option>
+						<option value="author">Author</option>
+						<option value="price">Price</option>
+						<option value="newest">Newest</option>
+					</select>
+				</div>
+			</div>
+			<a href="/api/book/xml" class="button secondary">XML View</a>
+		</div>
+
+		<div class="table-wrap">
+			<div ng-if="vm.books.length === 0" class="loading">
+				Loading books...
+			</div>
+			<table ng-if="vm.books.length > 0">
+				<thead>
+				<tr>
+					<th>ID</th>
+					<th>Title</th>
+					<th>Author</th>
+					<th>ISBN</th>
+					<th>Publisher</th>
+					<th>Category</th>
+					<th>Status</th>
+					<th>Pages</th>
+					<th>Price</th>
+					<th>Actions</th>
+				</tr>
+				</thead>
+				<tbody>
+				<tr ng-repeat="book in vm.getSortedBooks()">
+					<td>{{book.id}}</td>
+					<td>{{book.title}}</td>
+					<td>{{book.author}}</td>
+					<td>{{book.isbn}}</td>
+					<td>{{book.publisher}}</td>
+					<td>{{book.categoryName}}</td>
+					<td>
+						<span class="badge" ng-class="vm.getAvailabilityClass(book.statusName)">
+							{{book.statusName}}
+						</span>
+					</td>
+					<td>{{book.pageCount}}</td>
+					<td>${{book.price | number:2}}</td>
+					<td>
+						<button class="button secondary" ng-click="vm.addToCart(book)">
+							Add to Cart
+						</button>
+						<button class="button" ng-click="vm.toggleWishlist(book)">
+							{{vm.isInWishlist(book) ? 'Remove from Wishlist' : 'Add to Wishlist'}}
+						</button>
+					</td>
+				</tr>
+				</tbody>
+			</table>
+			<div ng-if="vm.getSortedBooks().length === 0 && vm.books.length > 0" class="empty">
+				No books match your filters.
+			</div>
+		</div>
+	</div>
+
+	<!-- Cart Sidebar -->
+	<div class="cart-sidebar" ng-class="{'open': vm.sidebarOpen}">
+		<div class="cart-header">
+			<h3>Shopping Cart</h3>
+			<button class="button secondary" ng-click="vm.sidebarOpen = false">Close</button>
+		</div>
+		<div class="cart-content">
+			<div ng-if="vm.cart.length === 0" class="empty">
+				Your cart is empty
+			</div>
+			<div ng-repeat="item in vm.cart" class="cart-item">
+				<div>
+					<strong>{{item.title}}</strong><br>
+					<small>{{item.author}}</small>
+				</div>
+				<div>
+					${{item.price | number:2}}
+					<button class="button secondary" ng-click="vm.removeFromCart(item.id)">Remove</button>
+				</div>
+			</div>
+		</div>
+		<div class="cart-total" ng-if="vm.cart.length > 0">
+			<strong>Total: ${{vm.getCartTotal() | number:2}}</strong>
+		</div>
+		<div class="checkout-form" ng-if="vm.cart.length > 0">
+			<h4>Checkout</h4>
+			<input class="input" type="text" ng-model="vm.checkoutForm.name" placeholder="Your Name" required>
+			<input class="input" type="email" ng-model="vm.checkoutForm.email" placeholder="Email" required>
+			<input class="input" type="text" ng-model="vm.checkoutForm.address" placeholder="Shipping Address" required>
+			<select class="input" ng-model="vm.checkoutForm.paymentMethod" required>
+				<option value="">Payment Method</option>
+				<option value="credit">Credit Card</option>
+				<option value="debit">Debit Card</option>
+				<option value="paypal">PayPal</option>
+			</select>
+			<button class="button success" ng-click="vm.placeOrder()" ng-disabled="!vm.canPlaceOrder()" style="width: 100%; margin-top: 8px;">
+				Buy Now - ${{vm.getCartTotal() | number:2}}
+			</button>
+		</div>
+	</div>
+
+	<!-- Wishlist Sidebar -->
+	<div class="wishlist-sidebar" ng-class="{'open': vm.wishlistOpen}">
+		<div class="wishlist-header">
+			<h3>My Wishlist</h3>
+			<button class="button secondary" ng-click="vm.wishlistOpen = false">Close</button>
+		</div>
+		<div class="wishlist-content">
+			<div ng-if="vm.wishlist.length === 0" class="empty">
+				Your wishlist is empty
+			</div>
+			<div ng-repeat="item in vm.wishlist" class="wishlist-item">
+				<div>
+					<strong>{{item.title}}</strong><br>
+					<small>{{item.author}}</small><br>
+					<span class="badge" ng-class="vm.getAvailabilityClass(item.statusName)">
+						{{item.statusName}}
+					</span>
+				</div>
+				<div>
+					${{item.price | number:2}}
+					<button class="button secondary" ng-click="vm.toggleWishlist(item)" style="margin-top: 4px;">
+						Remove
+					</button>
+					<button class="button success" ng-click="vm.addToCart(item); vm.toggleWishlist(item)" style="margin-top: 4px;">
+						Add to Cart
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

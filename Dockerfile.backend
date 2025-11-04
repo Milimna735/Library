@@ -1,0 +1,18 @@
+### Backend Dockerfile (build multi-module project and run sbemplms module)
+FROM maven:3.9.4-eclipse-temurin-17 AS build
+WORKDIR /workspace
+
+# Copy everything to build the multi-module project (necessary because modules depend on each other)
+COPY . /workspace
+
+# Package only the Spring Boot module and dependencies
+RUN mvn -DskipTests package -pl sbemplms -am
+
+FROM eclipse-temurin:17-jre-jammy
+WORKDIR /app
+
+# Copy the built jar from the sbemplms module
+COPY --from=build /workspace/sbemplms/target/*.jar ./app.jar
+
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

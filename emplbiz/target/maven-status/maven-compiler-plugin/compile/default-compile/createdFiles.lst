@@ -1,0 +1,12 @@
+com\gabriel\emplms\model\BookStatus.class
+com\gabriel\emplms\service\CategoryService.class
+com\gabriel\emplms\model\Manager.class
+com\gabriel\emplms\service\BookService.class
+com\gabriel\emplms\model\Book.class
+com\gabriel\emplms\model\Member.class
+com\gabriel\emplms\model\Status.class
+com\gabriel\emplms\model\Department.class
+com\gabriel\emplms\model\Employee.class
+com\gabriel\emplms\service\MemberService.class
+com\gabriel\emplms\model\Category.class
+com\gabriel\emplms\service\BookStatusService.class
